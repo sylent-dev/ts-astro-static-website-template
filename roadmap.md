@@ -26,25 +26,25 @@ The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on 
 ## Steps
 
 <!--
-The usual steps of the first cycle of a site; adapt them at the setup, one line per step done with its pull requests. Each step names its model and the tools it needs (process.md, Size a change). A later cycle adds its steps under a heading of its own (« Cycle 2: testimonials and an English version »), numbered after the last one.
+The usual steps of the first cycle of a site; adapt them at the setup, one line per step done with its pull requests. Each step names its model, the tools it needs (process.md, Size a change) and the number of pull requests expected, e.g. « (model: Opus 5.5; specifications, build; 1 pull request expected) ». A later cycle adds its steps under a heading of its own (« Cycle 2: testimonials and an English version »), numbered after the last one.
 -->
 
 ### Cycle 1: the site online
 
 - [ ] **0. Project setup** (model: Opus 5.5): the size of the project, the Project section of `CLAUDE.md`, the name of the site, the port of the mock-up server, the repository settings.
-- [ ] **1. Specifications and structure** (model: Opus 5.5): audiences, value proposition, brand assets, external services; the content tree in Excalidraw, the URLs and redirects.
+- [ ] **1. Specifications and structure** (model: Opus 5.5): audiences, value proposition, success criteria, acceptance criteria per page type, page budget, brand assets, external services; the content tree in Excalidraw, the URLs and redirects.
 - [ ] **2. Wireframes** (model: Opus 5.5): one Excalidraw wireframe per page type, phone first.
 - [ ] **3. Mock-up** (model: Opus 5.5): 3 or 4 styles, then every page of the first release in `docs/mockups/`, checked on the owner's phone; decisions in `docs/branding.md`.
 - [ ] **4. Design system** (model: Opus 5.5): the tokens in `docs/branding.md`, the mock-up rewritten to use only them, an entry in `design-journal.md`.
 - [ ] **5. Skeleton and deployment** (model: Opus 5.5): the tokens and fonts of the mock-up in `src/styles/`, the brand assets (`npm run brand:images`), the header and footer, the deployment to the `github.io` preview.
 - [ ] **6. Pages** (model: Opus 5.5): one step per page type, as specified.
 - [ ] **7. Quality review** (model: Opus 5.5, Fable 5.2 for the critical areas): before the launch, the whole site reviewed area by area (process.md, Launch): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings split into pull requests: the fixes of behavior, what needs a mock-up, the moves last.
-- [ ] **8. Launch** (model: Opus 5.5): the site checked on the preview, the DNS switched by the owner, the custom domain and HTTPS.
-- [ ] **9. First retrospective** (model: Opus 5.5): right after the launch, while the lessons are fresh: the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
+- [ ] **8. Launch** (model: Opus 5.5): the site checked on the preview (Lighthouse scores, keyboard pass, main action end to end), the DNS switched by the owner, the custom domain and HTTPS.
+- [ ] **9. First retrospective** (model: Opus 5.5): right after the launch, while the lessons are fresh: the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
 
 ### After the launch
 
 - [ ] **Polish** (model: Opus 5.5): the last touches, picked with the owner from `backlog.md`.
-- [ ] **Second retrospective** (model: Opus 5.5): right after the polish, the same sorting on the lessons written since the first one, with the visitors' feedback as well.
+- [ ] **Second retrospective** (model: Opus 5.5): right after the polish, the same sorting on the lessons written since the first one, with the visitors' feedback and the success criteria that needed time as well.
 
 The steps may be split into sub-steps when a pull request grows too large. When no step is left, Claude Code proposes the next items of the backlog to the owner.
