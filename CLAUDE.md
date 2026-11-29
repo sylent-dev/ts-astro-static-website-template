@@ -7,6 +7,8 @@
 - Ask a few numbered open questions at a time, in plain text, the main one first, rather than multiple-choice forms: the owner prefers to answer freely, often by voice dictation (interpret the misspelled names, and confirm when an answer is ambiguous). An unanswered question takes Claude Code's recommendation.
 - Keep a critical eye on the owner's ideas: give a clear opinion with its reason, point out the consequence a choice hides (URLs, search ranking, content model), offer an alternative, then follow the owner's decision.
 - The first time a design or tooling term comes up (design token, scoped style, canonical link…), explain it in plain words with a short example.
+- While the owner has said to wait for their signal, the notification of a background task isn't one: one line of status at most, no command. Before a pause, say what is still running and will report.
+- A practice Claude Code would add to the method (a series of checks, a habit that costs time, tokens or the machine) is proposed to the owner first, with what it brings and what it costs, and becomes a rule only once accepted: a habit is never written down as the method.
 
 ## Project
 
@@ -43,12 +45,14 @@
 - When an idea, a small touch or an edge case comes up that is not part of the current step, add it to `backlog.md` (process.md, The backlog), with its kind, what it depends on and the date, rather than keeping it only in the memory. Read `backlog.md` only when the next work is chosen: when no step is left in `roadmap.md`, or at the end of a cycle, propose the next items to the owner with their cost and dependencies.
 - Read `specs.md` by section: list its headings first (`grep -n '^#' specs.md`), then read only the sections the step needs.
 - When the pull request of a step (or of a sub-step) is merged, tell the owner that the step is done and remind them to start a new session for the next step by typing `/clear` (give them the command): a fresh session costs far fewer tokens, and `roadmap.md` and the memory hold what is needed to resume.
+- Claude Code's note of the state of the session, in its memory, holds the current state only (where the work stands, what comes next, what is still owed), replaced at each session, never added to: read whole at each resumption, a note that grows by a section a session costs more each time. The commands, the tools and the pitfalls go in a note of their own, read when needed; the history stays in `roadmap.md`, its archive and Git.
 
 ## Connectors
 
 - The claude.ai connectors (Claude Docs and the others) are turned off for the project in `.claude/settings.json` (`disableClaudeAiConnectors`): their instructions and tools would be sent with every message. Remove the setting only if the project needs one of them.
 - The skills a project doesn't use (documents, slides, spreadsheets, browsers, charts, Claude API…) are hidden from the model in the same file (`skillOverrides`, `user-invocable-only`): their descriptions would be sent with every message. The owner can still run them with `/<name>`; to give one back to the model, remove its line or use `/skills`.
 - The skills of the project live in `.claude/skills/`, copied into every project from the template, never shared from `~/.claude/skills`: each project has one source of truth. A lesson that improves a skill goes back to the template too.
+- Claude Code's attribution is turned off in the same file (`attribution`: `commit` and `pr` empty, `sessionUrl` false), so that no commit or pull request carries it (Commit messages). Keep it in every project made from the template.
 
 ## Working folders
 
@@ -65,11 +69,16 @@ Two folders are the exchange area between the owner and Claude Code. They are ig
 - Sketch any question of structure (the content tree, the navigation, a grouping of offers) as an editable Excalidraw drawing, with the current state and two leads side by side, before writing it in `specs.md`.
 - For each page type, start with editable Excalidraw wireframes in `docs/wireframes/` (grayscale, one group per block; `excalidraw-wireframes` skill), and build the HTML mock-up only once the owner has approved the layout (`html-mockups` skill).
 - During the specifications, check the documentation, limits and terms of use of every external service (GitHub Pages, a form service or analytics if any), and record its limits and the risks the owner accepts, with their date, in `docs/external-services.md`, linked from `roadmap.md`.
-- For the mock-up, compare 3 or 4 styles that explore new directions for this site, from sober to spectacular (3D scenes included): the owner decides by seeing, and a variant set aside is not wasted. `design-journal.md` records the past design experiences: use it as a source of ideas for one style at most, never as default rules. Give each open decision its own control on the mock-up page (tabs for a few distinct variants, lists that apply at once for values that combine, such as a font per role, sliders for values tuned by eye; see the `html-mockups` skill), and remove it once decided. A new section of the mock-up goes at the top of the page; past ten sections, a table of contents under the header links to each.
+- For the mock-up, compare 3 or 4 styles that explore new directions for this site, from sober to spectacular (3D scenes included): the owner decides by seeing, and a variant set aside is not wasted. `design-journal.md` records the past design experiences: use it as a source of ideas for one style at most, never as default rules. Give each open decision its own control on the mock-up page (tabs for a few distinct variants, lists that apply at once for values that combine, such as a font per role, sliders for values tuned by eye; see the `html-mockups` skill), and remove it once decided. What is still open in the mock-up goes at the top of the page, a new section or a new item of a section, so that the owner finds it at once; once decided, it moves to its place in the order of the page (the pages and their states), in the same commit as the decision, so that the mock-up, which becomes the reference, reads in order. Past ten sections, a table of contents under the header links to each.
 - Each time the mock-up changes, give the owner its link at once, served: `python3 docs/mockups/serve.py <port>` (no cache), on the port of this project written in `docs/technical-choices.md` (Commands), kept running in the background; check that the page answers with the change, and give `http://127.0.0.1:<port>/docs/mockups/<name>.html` with the section to look at. Never a `file://` path: a sandboxed browser may not open it.
 - A test that needs extra code (a delay, a simulated click) runs on a copy of the page, never on the file the owner has open. Stop the helper processes by their PID, never with `pkill -f` and a pattern that also matches Claude Code's own command.
 - Every design decision settled with the owner goes into `docs/branding.md`, in the same commit as the change, and the options set aside into its « Set aside » list.
 - When a deliverable is handed to the owner to look at (a drawing, the mock-up, a preview), wait for their approval before writing it into `specs.md` or opening the pull request: « let's go » is not an approval of something they haven't seen yet.
+
+## Lessons
+
+- When the owner corrects how Claude Code works, or a practice proves useful, add one line to `docs/lessons.md` at once (its date, the lesson, where it may go), in the pull request of the step under way: the retrospective of each cycle (process.md, Retrospective) sorts them into the template, this `CLAUDE.md`, the skills or the agents.
+- Hold a retrospective often, like the refactoring, rather than one big one at the end: the first right after the launch, while the lessons are fresh and the visitors' feedback takes time to come; the next after the polish that follows, with that feedback.
 
 ## Git workflow
 
@@ -113,6 +122,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Scope: optional, the page or area concerned (e.g. `feat(contact): ...`, `content(home): ...`).
 - Description: imperative mood, lowercase, no final period, 72 characters max (e.g. `feat(home): build the home page`).
 - Breaking change: add `!` after the type or scope (e.g. `feat(urls)!: ...`) and explain it in a `BREAKING CHANGE:` footer. Changing a public URL is a breaking change.
+- No trace of Claude in the history (decided by the owner on 2026-11-14): no `Co-Authored-By: Claude` trailer in the commits, which would show Claude as a contributor, and no « Generated with Claude Code » line or Claude session link in the pull requests, even when the harness suggests them. The `attribution` setting of `.claude/settings.json` turns them off (Connectors).
 
 ## Code review
 

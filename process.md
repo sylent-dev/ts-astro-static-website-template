@@ -1,6 +1,6 @@
 # Process
 
-How a static website goes from an idea to a site online, then keeps growing, with Claude Code. It follows the process of [rust-cli-template](https://github.com/aunimhsn/rust-cli-template/blob/main/process.md), adapted to a website: the release becomes the launch on GitHub Pages.
+How a static website goes from an idea to a site online, then keeps growing, with Claude Code. It follows the process of [rust-cli-template](https://github.com/sylent-dev/rust-cli-template/blob/main/process.md), adapted to a website: the release becomes the launch on GitHub Pages.
 
 The process is not a straight line. Its phases are **tools**, picked for each change according to what it needs: a text goes straight to the build, a new page type goes through its wireframe and mock-up first. What is not being done lives in a **backlog**; what is chosen goes to the **roadmap**, one pull request per step. Each tool ends with something the owner validates, from the cheapest to the most expensive: changing a sentence in the specifications costs less than changing a wireframe, which costs less than changing code.
 
@@ -81,7 +81,7 @@ Each tool has a **done when**: a list of facts anyone can check, not an impressi
 | [Design system](#design-system) | At the end of a mock-up, a new token | Tokens and decisions in `docs/branding.md` | Every color, size and font of the mock-up is a named token; every text and background pair passes WCAG AA; the mock-up uses only these tokens. |
 | [Build](#build) | Always | One pull request per step | `npm run check` and the CI are green; the acceptance criteria of the step hold on the preview; the review notes the owner chose are applied; `specs.md` matches the site; the owner has looked at the preview on their phone; the step's box of `roadmap.md` is checked and the pull request merged. |
 | [Launch](#launch) | The first cycle, a new domain or new addresses | Site on `github.io`, then on its domain | The checks of [Launch](#launch) are done and their results written in `roadmap.md`; the domain serves the site over HTTPS; `www` and `github.io` redirect to it; every former URL resolves. |
-| [Retrospective](#retrospective) | The end of a cycle, or a phase that went badly | Changes to this file, the templates and the backlog | The success criteria are checked one by one; the planned and actual pull requests are compared; the backlog is sorted; each lesson is written where it applies (this file, `CLAUDE.md`, the templates). |
+| [Retrospective](#retrospective) | The end of a cycle, or a phase that went badly | Changes to this file, the templates and the backlog | The success criteria are checked one by one; the planned and actual pull requests are compared; each lesson of `docs/lessons.md` is sorted where it applies (this file, `CLAUDE.md`, the skills, the agents, the templates) or dropped; the backlog is sorted. |
 
 ## Start a project
 
@@ -105,7 +105,7 @@ Goal: agree on **what** the site says and does before deciding **how**. For a ch
    - Is there a former site, whose URLs must keep working?
    - When is the site a success? Two or three facts the owner can check some weeks after the launch (« a visitor finds the price of a course in two clicks », « two contact requests a month come through the form », « the site comes first when searching for its name »).
 2. **Ask for the brand assets**, and record in `docs/branding.md` (Brand assets) what is given and what is missing: the logo (symbol and wordmark) on a dark and on a light background, in SVG if possible; a square icon for the favicon; the colors and fonts of an existing charter, with the license of each font; the photos and their rights; the logos of the partners or clients and the permission to show them; the public contact details and the legal information. The favicon and the preview card of the links are made from them (`npm run brand:images`).
-3. **Check the external services early** (GitHub Pages, and a form service or analytics if the site needs one): documentation, limits, terms of use, personal data, licenses of the images and fonts. Record the limits and every risk the owner accepts, with its date, in `docs/external-services.md`.
+3. **Check the external services early** (GitHub Pages, and a form service or analytics if the site needs one): documentation, limits, terms of use, personal data, licenses of the images and fonts. Record the limits and every risk the owner accepts, with its date, in `docs/external-services.md`. Size the hosting to the need, and give its yearly costs before proposing any infrastructure: a VPS with a deployment platform was planned for a static download page, where Cloudflare Pages or GitHub Pages suffice for free.
 4. Write `specs.md`: behavior and content only (what the visitor sees, what each action does, the URLs and redirects, edge cases), the success criteria of the site, and its requirements: the budget of each page (e.g. under 500 KB on the first load, Lighthouse 90 or more on a phone for performance, accessibility and SEO) and the browsers it supports.
 5. Give each page type its **acceptance criteria**: what a visitor must be able to do or find on it, written so that anyone can check it on the preview (« from the home page, the contact form is one click away at phone width », « the form shows which field is wrong and keeps what was typed », « the page of an offer shows its price and its duration above the fold on a phone »). They are what the owner validates, and what the build checks on the preview; those a script can check become checks of `npm run check`.
 6. Confirm or adapt the technical choices of `docs/technical-choices.md`, with their reasons (and the alternatives rejected), then write the steps in `roadmap.md`, each small enough for one pull request. Choose only what the specifications need: the JavaScript libraries and the weight of script a page may carry wait for the mock-up (on sylent.art, « no JavaScript » was written before the mock-up and replaced after it by GSAP and Three.js).
@@ -198,26 +198,29 @@ Before the pull request of a page step, Claude Code goes through the acceptance 
 
 ## Launch
 
+Before the launch, a **quality review of the whole site, area by area** (a step of `roadmap.md`): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings are split into pull requests: the fixes of behavior first, then what needs a mock-up, the moves last. On rust-exile-market it found what the reviews of the branches couldn't, and was worth four pull requests.
+
 1. The owner checks every page on the `github.io` address, at phone and desktop width.
 2. The site is ready to share: not-found page, redirect pages, sitemap, `robots.txt`, favicon, Open Graph tags and the preview card, checked with the LinkedIn Post Inspector and the Facebook Sharing Debugger.
 3. The budget of `specs.md` is met: Lighthouse on a phone (Chrome DevTools, mobile) for one page of each type, the scores written in `roadmap.md`; a score under the budget is fixed before the launch, or accepted by the owner and written in the backlog.
 4. Accessibility beyond the automatic checks: every page used with the keyboard only (a visible focus, the menu and the form reachable), with the system set to reduce motion, and zoomed to 200 %.
 5. The main action works end to end, from the `github.io` preview on a phone: a form sent reaches the owner with the right reply address, a phone link dials, an email link opens with its subject.
 6. The owner verifies the domain in their GitHub account (**Settings → Pages → Verified domains**, a TXT record). The custom domain field of the repository stays empty until the switch: filled earlier, it redirects the `github.io` preview to the old site.
-7. Claude Code checks that every former URL resolves and describes the DNS records to set (GitHub Pages `A` and `AAAA` on the apex, `www` as a CNAME to `<owner>.github.io.`); the owner lowers their TTL a day before, then changes the DNS (never Claude Code).
+7. Claude Code checks that every former URL resolves and describes the DNS records to set (GitHub Pages `A` and `AAAA` on the apex, `www` as a CNAME to `<owner>.github.io.`); the owner lowers their TTL a day before, then changes the DNS (never Claude Code). Never query a DNS name before its record exists: the negative answer stays cached up to the TTL of the zone (its SOA), which delayed the checks and once made the domain check of GitHub fail. Create the record first, then check it.
 8. Once the domain points to GitHub Pages: set the custom domain in the Pages settings, enforce HTTPS, delete the `SITE_URL` and `BASE_PATH` repository variables and run the deployment again, then check that `www` and `github.io` redirect to the domain.
 9. Submit the sitemap to the search engines (Google Search Console, Bing Webmaster Tools) if the owner wants to.
-10. Some weeks after the launch, check the success criteria of `specs.md` that need time (the contact requests, the search ranking in Google Search Console): their results go to the retrospective of the next cycle.
+10. Some weeks after the launch, check the success criteria of `specs.md` that need time (the contact requests, the search ranking in Google Search Console): their results go to the next retrospective.
 
 ## Retrospective
 
-At the end of each cycle (the first one ends with the launch), or after any tool that went badly:
+Often, like the refactoring, rather than one big one at the end: the first right after the launch, while the lessons are fresh and the visitors' feedback takes time to come; the next after the polish that follows, with that feedback; then at the end of each cycle, or after any tool that went badly:
 
 1. Check the success criteria of `specs.md`, one by one: met, not met (and why), or not measurable yet (and when it will be). A criterion not met becomes a backlog entry, or is dropped on purpose.
-2. Compare the pull requests expected for each step with those it took: what took longer than expected? What had to be redone? What did the owner like most?
-3. Sort the backlog: the leftovers and the ideas of the cycle go in, what is done or no longer wanted goes out.
-4. Read Claude Code's memory of the project: a rule or a preference that holds for the whole project moves to `CLAUDE.md` or this file, where the next sessions and the templates find it.
-5. Update this file, and the template (`CLAUDE.md`, `process.md`, the skills, the skeleton) when the lesson applies to every website: a lesson about the process goes to [Lessons learned](#lessons-learned), a trap of a tool or of the environment to [Known pitfalls](#known-pitfalls).
+2. Compare the pull requests expected for each step with those it took: what took longer than expected? What had to be redone? What did the owner like most? Did the models recommended for the steps hold (`roadmap.md`, Models)?
+3. Sort the lessons of `docs/lessons.md` one by one with the owner, by batches of about fifteen, the decision written on each line: into this file, `CLAUDE.md`, a skill or an agent of this project, into the templates (this one, and the Rust templates when the lesson holds for them too), or dropped.
+4. Sort the backlog: the leftovers and the ideas of the cycle go in, what is done or no longer wanted goes out.
+5. Read Claude Code's memory of the project: a rule or a preference that holds for the whole project moves to `CLAUDE.md` or this file, where the next sessions and the templates find it.
+6. Update this file, and the template (`CLAUDE.md`, `process.md`, the skills, the skeleton) when the lesson applies to every website: a lesson about the process goes to [Lessons learned](#lessons-learned), a trap of a tool or of the environment to [Known pitfalls](#known-pitfalls).
 
 ## Lessons learned
 
