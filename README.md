@@ -13,8 +13,7 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 | `CLAUDE.md` | Rules for Claude Code: communication, naming, language and French typography, specifications and roadmap, Git workflow, commit messages, code review, checks, deployment. |
 | `.claude/agents/code-reviewer.md` | Subagent that reviews a branch before its pull request, or the whole site area by area before the launch, and writes its notes, in French, to `outputs/`. |
 | `.claude/agents/dependency-reviewer.md` | Subagent that reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
-| `.claude/skills/excalidraw-wireframes/` | Skill: editable Excalidraw wireframes and content trees, iterated with the owner. |
-| `.claude/skills/html-mockups/` | Skill: the HTML mock-up built from the wireframes, styles and open decisions compared with tabs, a server without cache, then the design tokens. |
+| `~/.claude/skills/` (not in the repository) | The shared skills used here (`excalidraw-wireframes`, `html-mockups`), from [sylent-dev/claude-skills](https://github.com/sylent-dev/claude-skills), installed once per computer (see its README). |
 | `.claude/settings.json` | The claude.ai connectors turned off and the unused skills hidden from the model, to save tokens. |
 | `specs.md`, `roadmap.md`, `backlog.md` | Skeletons of the specifications, of the roadmap (the size of the project and the steps of the first cycle) and of the backlog (polish, edge cases, features, large works, waiting on others). |
 | `docs/technical-choices.md` | The stack and its reasons, the commands, the deployment, the checks. |
