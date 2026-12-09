@@ -24,6 +24,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- Works of several cycles, or that change the structure. -->
 
+- The method of the template lacks what the shared `refactoring-pass` skill needs, while `roadmap.md` plans refactoring (Models, step 7) and `CLAUDE.md` holds retrospectives « like the refactoring »: the rule of `CLAUDE.md`, Development, to refactor what the change touches before each commit; a Priorities section in `.claude/agents/code-reviewer.md` (the levels of a finding, read from its consequence); `docs/code-quality.md`, the rules of the code and its Refactoring section (the checks to run after each commit); and critical code in `CLAUDE.md`, Code review (a review run again, a test per fix, until no high or medium finding is left), which only `roadmap.md` (Models) names today. `rust-desktop-template` has all four, written for Rust: the rules for Astro, TypeScript and CSS are the owner's to choose, not copied. Until then, the skill stops at its Needs. Depends on: the owner's choice of the rules of the code. Noted on 2026-12-09 (prompt audit).
+
 ## Waiting on others
 
 <!-- What depends on someone else than the owner and Claude Code; say on whom and on what. -->

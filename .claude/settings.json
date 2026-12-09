@@ -2,6 +2,7 @@
   "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "dataviz": "user-invocable-only",
+    "egui-screenshots": "user-invocable-only",
     "artifact-diagramming": "user-invocable-only",
     "artifact-capabilities": "user-invocable-only",
     "claude-api": "user-invocable-only",

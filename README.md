@@ -12,8 +12,9 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 | `design-journal.md` | The design experiences of past projects: choices kept and rejected, and why. A source of ideas, not rules. |
 | `CLAUDE.md` | Rules for Claude Code: communication, naming, language and French typography, specifications and roadmap, Git workflow, commit messages, code review, checks, deployment. |
 | `.claude/agents/code-reviewer.md` | Subagent that reviews a branch before its pull request, or the whole site area by area before the launch, and writes its notes, in French, to `outputs/`. |
-| `.claude/agents/dependency-reviewer.md` | Subagent that reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
 | `~/.claude/skills/` (not in the repository) | The shared skills used here (`excalidraw-wireframes`, `html-mockups`), from [sylent-dev/claude-skills](https://github.com/sylent-dev/claude-skills), installed once per computer (see its README). |
+| `~/.claude/agents/` (not in the repository) | The shared `dependency-reviewer` subagent, from the same repository: it reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
+| `docs/agents.md` | The facts of the project that the shared agents read: the stack, the manifests, what the CI covers, the versions that move together. |
 | `.claude/settings.json` | The claude.ai connectors turned off and the unused skills hidden from the model, to save tokens. |
 | `specs.md`, `roadmap.md`, `backlog.md` | Skeletons of the specifications, of the roadmap (the size of the project and the steps of the first cycle) and of the backlog (polish, edge cases, features, large works, waiting on others). |
 | `docs/technical-choices.md` | The stack and its reasons, the commands, the deployment, the checks. |
