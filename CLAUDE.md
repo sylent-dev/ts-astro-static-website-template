@@ -52,6 +52,7 @@
 - The claude.ai connectors (Claude Docs and the others) are turned off for the project in `.claude/settings.json` (`disableClaudeAiConnectors`): their instructions and tools would be sent with every message. Remove the setting only if the project needs one of them.
 - The skills a project doesn't use (documents, slides, spreadsheets, browsers, charts, Claude API…) are hidden from the model in the same file (`skillOverrides`, `user-invocable-only`): their descriptions would be sent with every message. The owner can still run them with `/<name>`; to give one back to the model, remove its line or use `/skills`.
 - The shared skills (`html-mockups`, `excalidraw-wireframes` and the others) come from [sylent-dev/claude-skills](https://github.com/sylent-dev/claude-skills), linked into `~/.claude/skills/` on each computer (see its README): one source of truth for every project, never copied into `.claude/skills/`. A lesson that improves one of them goes back to that repository; a rule of this project only stays in this file or in `docs/`.
+- The shared agents (`dependency-reviewer` so far) come from the same repository, linked into `~/.claude/agents/`, with the rules of each ecosystem in `~/.claude/agent-references/` (see its README). The facts of this project they read are in `docs/agents.md`, one section per topic: a fact of this project changes there, a rule of the method or of an ecosystem goes back to that repository. A copy of a shared agent in `.claude/agents/` would hide it: never add one. `code-reviewer` is still local, in `.claude/agents/`.
 - Claude Code's attribution is turned off in the same file (`attribution`: `commit` and `pr` empty, `sessionUrl` false), so that no commit or pull request carries it (Commit messages). Keep it in every project made from the template.
 
 ## Working folders
@@ -91,6 +92,7 @@ Two folders are the exchange area between the owner and Claude Code. They are ig
 - When several pull requests are open anyway, resolve their conflicts before the owner sees them: as soon as the owner says a pull request is merged, rebase the others on `main` (`git rebase origin/main`, then `git push --force-with-lease`), run the checks again, and tell the owner when each one is ready to merge.
 - Name branches `<type>/<short-description>` in kebab-case, using the commit types below (e.g. `feat/contact-page`, `fix/footer-link`), or `explore/` for an exploration.
 - Work on the branch in the main project folder, which the owner has open in VS Code: a worktree outside it is invisible to them. Only when the owner may be testing another branch there (for example with `npm run dev`), ask, and if so work in a separate Git worktree outside the project (`git worktree add <directory> -b <branch> origin/main`), give its exact path, and remove it with `git worktree remove <directory>` once the work is pushed.
+- When a tool (such as Orca) starts the session in a worktree it created, work in that worktree and don't move to the main folder, where the owner or another session may be working. The tool names its branch on its own (`sylent-dev/<name>`): rename it to `<type>/<short-description>` before the first push (`git branch -m <type>/<short-description>`), so that the naming rule above holds.
 
 ## Commit messages
 
@@ -129,7 +131,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Before opening any pull request that changes code or its build (layouts, components, styles, scripts, Astro config, dependencies, `.github/workflows/`), run the `code-reviewer` subagent (`.claude/agents/code-reviewer.md`) on the branch. A pull request that only changes content or documentation doesn't need it.
 - It writes its recommendations, in French, to `outputs/<YYYY-MM-DD>-<branch>-code-review.md`. These notes are ignored by Git.
 - Summarize the recommendations to the owner, apply only the ones they approve, then open the pull request: never before the owner has chosen.
-- When the owner asks to look at the Dependabot pull requests (the dependency updates, `.github/dependabot.yml`), run the `dependency-reviewer` subagent (`.claude/agents/dependency-reviewer.md`): it writes, in French, to `outputs/<YYYY-MM-DD>-dependency-review.md`, a recommendation for each one, with its link and the comment to post. Give the owner its summary table; never merge, close or comment a Dependabot pull request yourself unless the owner asks.
+- When the owner asks to look at the Dependabot pull requests (the dependency updates, `.github/dependabot.yml`), run the shared `dependency-reviewer` subagent (Connectors; the facts it reads: `docs/agents.md`): it writes, in French, to `outputs/<YYYY-MM-DD>-dependency-review.md`, a recommendation for each one, with its link and the comment to post. Give the owner its summary table; never merge, close or comment a Dependabot pull request yourself unless the owner asks.
 
 ## Development
 

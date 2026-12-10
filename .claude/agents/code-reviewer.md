@@ -56,6 +56,7 @@ Use this structure:
 # Code review: <branch>
 
 - **Date**: <YYYY-MM-DD>
+- **Model**: <the model that wrote the review>
 - **Commits**: <short list>
 - **Checks**: <result of the build, formatter, linter and link check>
 
