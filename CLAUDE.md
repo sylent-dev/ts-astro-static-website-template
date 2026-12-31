@@ -122,6 +122,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - It writes its recommendations, in French, to `outputs/<YYYY-MM-DD>-<branch>-code-review.md`. These notes are ignored by Git.
 - No mutation (the code, or the data it reads, made wrong to see whether a test catches it) without the owner's go, whatever its name: a broken version, a fix taken out, a damaged copy of a file. Ask in a question of its own, with how many, about how long and what they would settle; it holds for Claude Code and its subagents (owner, 2026-12-30).
 - Summarize the recommendations to the owner, apply only the ones they approve, then open the pull request: never before the owner has chosen.
+- On critical code (what a form sends and to whom, the data a page states as true; the project names its own in `docs/agents.md`, Code review), run the review again after applying its fixes, with a test or a check per fix, until no high or medium finding is left.
 - When the owner asks to look at the Dependabot pull requests, run the shared `dependency-reviewer` subagent and give the owner its summary table; never merge, close or comment a Dependabot pull request yourself unless the owner asks.
 
 ## Development
@@ -129,6 +130,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - The commands to build, preview and check the site are listed in `docs/technical-choices.md` (Commands) and in the README.
 - Before committing, make sure `npm run check` passes: what each part checks is in `docs/technical-choices.md` (Commands, and a section per check).
 - The same checks run in CI (`.github/workflows/ci.yml`) on every pull request.
+- The rules of the code are in `docs/code-quality.md`: read it at the start of each step that changes code. Before each commit, reread as a whole what the change touches and refactor it (what became dead or redundant, a name that no longer says what it does, a rule written twice), most of all after the fixes of a code review; say in the summary what was refactored.
 - When a bug reaches the owner that a check could have caught, add the check in the same pull request as the fix.
 - Before the pull request of a page step, go through the acceptance criteria of the page in `specs.md` on the built site, and say which ones a check covers and which ones the owner must look at; a step is done only when the facts of its **done when** in `process.md` (The tools) hold.
 - Every page has a title, a meta description, a language (`lang="fr"`) and is usable at phone width. Images have an `alt` text and are served in a light format (WebP, or JPEG for the preview card) at the size they are shown.

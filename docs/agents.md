@@ -24,7 +24,8 @@ A fact already written elsewhere is referred to, not copied. Sections read so fa
 - Critical code: <!-- Named at the setup: what a form sends and to whom, the data a page states as true… --> none in the template.
 - Internal links go through `href()` (`src/lib/url.ts`), or they break under the base path of the preview; the former addresses of `src/data/urls.json` still resolve.
 - A large title that must hold on one line is marked `data-one-line`; what may run past the screen stays inside `main`.
-- The styles use the tokens of `src/styles/tokens.css`; the texts are in the content or translation files and follow `CLAUDE.md` (Language).
+- The rules of the code: `docs/code-quality.md`. The texts are in the content or translation files and follow `CLAUDE.md` (Language).
+- In a refactoring, the built site (`dist/`) stays the same, but for the class names and the hashes of the files (`docs/code-quality.md`, Refactoring).
 - A third-party script or a form service is justified in `docs/external-services.md`.
 
 ## Read when

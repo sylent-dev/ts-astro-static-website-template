@@ -186,7 +186,7 @@ The template already holds the skeleton: layouts, tokens, not-found and redirect
 For each step of `roadmap.md`, in order:
 
 1. Branch `<type>/<short-description>` from `main`. If the owner isn't testing anything, work in the main folder so that they can follow the changes in VS Code; otherwise, in a Git worktree outside the project.
-2. Code; then run `npm run check`: formatter, linters, production build without errors or warnings, links and former URLs, width of every page on a phone.
+2. Code, by the rules of `docs/code-quality.md`, and refactor what the change touches; then run `npm run check`: formatter, linters, production build without errors or warnings, links and former URLs, width of every page on a phone.
 3. Run the `code-reviewer` subagent: its notes, in French, go to `outputs/`. Claude Code summarizes them; the owner chooses which to apply.
 4. Commit (Conventional Commits), push, open the pull request; it checks the step's box in `roadmap.md`.
 5. The CI passes; the owner reviews and squash merges; `git pull` on `main`. The merge deploys the site to GitHub Pages.
@@ -198,7 +198,7 @@ Before the pull request of a page step, Claude Code goes through the acceptance 
 
 ## Launch
 
-Before the launch, a **quality review of the whole site, area by area** (a step of `roadmap.md`): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings are split into pull requests: the fixes of behavior first, then what needs a mock-up, the moves last. On rust-exile-market it found what the reviews of the branches couldn't, and was worth four pull requests.
+Before the launch, a **quality review of the whole site, area by area** (a step of `roadmap.md`): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against `docs/code-quality.md`. Its findings are split into pull requests: the fixes of behavior first, then what needs a mock-up, the moves last. On rust-exile-market it found what the reviews of the branches couldn't, and was worth four pull requests. Later, a refactoring pass on the code changed since is a step of the roadmap when the owner asks for it (`refactoring-pass` skill).
 
 1. The owner checks every page on the `github.io` address, at phone and desktop width.
 2. The site is ready to share: not-found page, redirect pages, sitemap, `robots.txt`, favicon, Open Graph tags and the preview card, checked with the LinkedIn Post Inspector and the Facebook Sharing Debugger.
