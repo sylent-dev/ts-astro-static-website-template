@@ -2,7 +2,7 @@
 
 The facts of this project that the shared review agents read: their method and the rules of each ecosystem live in [claude-skills](https://github.com/sylent-dev/claude-skills), installed in `~/.claude/agents/` and `~/.claude/agent-references/`. One `##` section per topic: an agent runs `grep -n '^## ' docs/agents.md`, then reads only its sections, and applies its generic rule when one is missing. When a fact here contradicts a rule of an ecosystem file, this file wins.
 
-A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
+A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies; `code-reviewer` reads Project, Stack, Reviewed files, Read when and Code review. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
 
 ## Project
 
@@ -17,6 +17,15 @@ A fact already written elsewhere is referred to, not copied. Sections read so fa
 ## Reviewed files
 
 `src/`, `scripts/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`, `.nvmrc`, the configuration of the formatter and the linters (`eslint.config.js`, `.prettierrc`, `.stylelintrc.json`, `linkinator.config.json`, `tsconfig.json`), `.github/` (`CLAUDE.md`, Code review).
+
+## Code review
+
+- Checks: `npm run check` (what each part covers: `docs/technical-choices.md`, Commands). If Chromium is missing, run `npx playwright install --only-shell chromium` first.
+- Critical code: <!-- Named at the setup: what a form sends and to whom, the data a page states as true… --> none in the template.
+- Internal links go through `href()` (`src/lib/url.ts`), or they break under the base path of the preview; the former addresses of `src/data/urls.json` still resolve.
+- A large title that must hold on one line is marked `data-one-line`; what may run past the screen stays inside `main`.
+- The styles use the tokens of `src/styles/tokens.css`; the texts are in the content or translation files and follow `CLAUDE.md` (Language).
+- A third-party script or a form service is justified in `docs/external-services.md`.
 
 ## Read when
 
