@@ -6,18 +6,23 @@
 //   falls back to its own page in English if it fails), and Astro's template /3xx.html is not
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
-// - every page has the Open Graph tags of its own title and canonical link, and an image built
-//   in the site;
-// - the search engines are kept out (noindex) of the not-found page, of the redirect pages and of
-//   every page of a build under a base, the preview, and of no other; robots.txt closes nothing,
-//   and gives the address of the sitemap.
-// Run after `npm run build`, or on a build under a base: `node scripts/check-urls.mjs <folder> <base>`.
+// - every page has the Open Graph tags of its own title and canonical link, which is on the domain
+//   of the site, and an image built in the site;
+// - the search engines are kept out (noindex) of the not-found page, of the redirect pages, of the
+//   pages of `hidden` and of every page of a build under a base, the preview, and of no other;
+//   robots.txt closes nothing, and gives the address of the sitemap.
+// Run after `npm run build`, or on a build under a base, at another address:
+// `node scripts/check-urls.mjs <folder> <base> <origin>`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import project from "../package.json" with { type: "json" };
 import redirectPage from "../src/content/redirect.json" with { type: "json" };
 import urls from "../src/data/urls.json" with { type: "json" };
 
-const [dist = "dist", base = ""] = process.argv.slice(2);
+// The domain is read in package.json, not in astro.config.mjs, which writes it on its own: the two
+// must agree.
+const [dist = "dist", base = "", origin = new URL(project.homepage).origin] =
+  process.argv.slice(2);
 
 /** The file that GitHub Pages serves for a URL path, as written by Astro. */
 const fileOf = (path) => join(dist, path, "index.html");
@@ -105,9 +110,14 @@ const isHiddenPage = (html) =>
     html,
   );
 
-/** The canonical link of a built page. */
-const canonicalOf = (html) =>
-  html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+for (const url of urls.hidden) {
+  if (!existsSync(fileOf(url))) errors.push(`${url}: hidden, but not built`);
+}
+/** The pages that the search engines must not list, beside the redirect pages and the preview. */
+const hiddenFiles = [
+  "404.html",
+  ...urls.hidden.map((url) => join(url, "index.html")),
+].map((path) => join(dist, path));
 
 const redirectPages = new Set();
 const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
@@ -116,10 +126,12 @@ const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
 for (const file of htmlFiles) {
   const html = readFileSync(join(dist, file), "utf8");
   const isHidden = isHiddenPage(html);
-  if (isHidden !== (base !== "" || file === "404.html" || isRedirect(html))) {
+  const mustHide =
+    base !== "" || isRedirect(html) || hiddenFiles.includes(join(dist, file));
+  if (isHidden !== mustHide) {
     errors.push(
       isHidden
-        ? `${file}: noindex, which hides it from the search engines`
+        ? `${file}: noindex, which hides it from the search engines (on purpose? add it to hidden, in src/data/urls.json)`
         : `${file}: no noindex, so the search engines may list it`,
     );
   }
@@ -134,7 +146,10 @@ for (const file of htmlFiles) {
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
   }
-  const canonical = canonicalOf(html);
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  if (canonical && new URL(canonical).origin !== origin) {
+    errors.push(`${file}: canonical link ${canonical}, not on ${origin}`);
+  }
   if (meta(html, "og:url") !== canonical) {
     errors.push(`${file}: og:url differs from the canonical link`);
   }
@@ -167,8 +182,7 @@ const robots = readFileSync(join(dist, "robots.txt"), "utf8");
 if (/^Disallow:[ \t]*\S/im.test(robots)) {
   errors.push("robots.txt: keeps the search engines out");
 }
-const home = canonicalOf(readFileSync(join(dist, "index.html"), "utf8"));
-const sitemapLine = `Sitemap: ${home}sitemap.xml`;
+const sitemapLine = `Sitemap: ${origin}${base}/sitemap.xml`;
 if (!robots.split("\n").includes(sitemapLine)) {
   errors.push(`robots.txt: no line « ${sitemapLine} »`);
 }

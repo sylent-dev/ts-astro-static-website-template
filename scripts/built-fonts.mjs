@@ -1,4 +1,4 @@
-// The Astro integration that fails a build without its fonts (astro.config.mjs). When Fontsource
+// The Astro integration that fails a build without its fonts (astro.config.mjs). When their provider
 // doesn't answer and the cache of Astro is empty, Astro only warns, and the site would go online
 // in the fonts of the system. It runs in the build, not in a check, since the deployment runs no
 // check (docs/technical-choices.md, Astro). Without a font declared, it does nothing.
@@ -31,7 +31,7 @@ export default function builtFonts() {
         const isServed = (/** @type {string} */ family) =>
           faces.some((face) => {
             const name = face.match(/font-family:\s*["']?([^"';]+)/)?.[1];
-            const file = face.match(/([^/"'()]+\.woff2)/)?.[1];
+            const file = face.match(/([^/"'()]+\.(?:woff2?|otf|ttf))/)?.[1];
             return (
               name?.replace(/-[0-9a-f]+$/, "") === family &&
               file !== undefined &&
@@ -42,7 +42,7 @@ export default function builtFonts() {
         if (missing.length > 0) {
           throw new Error(
             `The site is built without its fonts (${missing.join(", ")}): no layout has their ` +
-              "<Font />, Fontsource didn't answer (build again), or Astro writes them in " +
+              "<Font />, their provider didn't answer (build again), or Astro writes them in " +
               "another way.",
           );
         }
