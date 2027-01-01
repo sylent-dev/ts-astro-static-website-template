@@ -37,15 +37,19 @@ const budgets = [
 
 /**
  * What a page loads from elsewhere (a visit counter), never reached here: each address with its
- * compressed weight in bytes, measured by hand.
+ * compressed weight in bytes, measured by hand, what it loads in turn included (the fonts of a
+ * stylesheet), which the check can't see.
  * @type {Map<string, number>}
  */
 const outside = new Map();
 
+// The types of file the site may load, to complete when it brings another: a page isn't weighed with
+// a file of none of them, since the browser may refuse it and what it loads in turn.
 const types = {
   ".html": "text/html",
   ".css": "text/css",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml",
@@ -76,12 +80,17 @@ const pagesOf = (folder) =>
     return [parent ? `/${parent}/` : "/"];
   });
 
-// A static server, as GitHub Pages serves dist/: a folder serves its index.html.
+/** The file of dist/ an address of the site gives, its path alone: a folder gives its index.html. */
+const fileAt = (address) => {
+  const path = join(dist, decodeURIComponent(address.split("?")[0]));
+  return existsSync(path) && statSync(path).isDirectory()
+    ? join(path, "index.html")
+    : path;
+};
+
+// A static server, as GitHub Pages serves dist/.
 const server = createServer((request, response) => {
-  let path = join(dist, decodeURIComponent(request.url.split("?")[0]));
-  if (existsSync(path) && statSync(path).isDirectory()) {
-    path = join(path, "index.html");
-  }
+  const path = fileAt(request.url);
   if (!existsSync(path)) {
     response.writeHead(404).end();
     return;
@@ -153,14 +162,15 @@ const weigh = async (browser, path, { width, height, isMobile }) => {
     hasTouch: isMobile,
   });
   try {
-    const files = [];
-    const unknown = [];
+    const unknown = new Set();
+    /** Each file once, by its address, with its type and its weight: a second request is free. */
+    const files = new Map();
     await context.route(
       (url) => url.origin !== origin,
       (route) => {
         const url = route.request().url();
-        if (outside.has(url)) files.push(["elsewhere", outside.get(url)]);
-        else unknown.push(url);
+        if (outside.has(url)) files.set(url, ["elsewhere", outside.get(url)]);
+        else unknown.add(url);
         return route.abort();
       },
     );
@@ -168,21 +178,28 @@ const weigh = async (browser, path, { width, height, isMobile }) => {
     const responses = [];
     page.on("response", (response) => responses.push(response));
     await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
-    // Read once the page is loaded: a file that is missing would weigh nothing without a word.
     for (const response of responses) {
-      if (!response.ok()) {
-        throw new Error(`${response.status()} for ${response.url()}`);
-      }
-      const type = response.headers()["content-type"] ?? "";
-      const body = await response.body();
-      files.push([type, isText(type) ? gzipSync(body).length : body.length]);
+      const url = response.url();
+      // What the page makes itself (`blob:`) isn't loaded.
+      if (!url.startsWith(`${origin}/`)) continue;
+      // A file that is missing would weigh nothing without a word.
+      if (!response.ok()) throw new Error(`${response.status()} for ${url}`);
+      // Read on the disk: the browser doesn't keep a large video, nor one it stops loading.
+      const file = fileAt(url.slice(origin.length));
+      const type = types[extname(file)];
+      if (!type) throw new Error(`add the type of ${file} to \`types\``);
+      const body = readFileSync(file);
+      files.set(url, [
+        type,
+        isText(type) ? gzipSync(body).length : body.length,
+      ]);
+    }
+    if (unknown.size > 0) {
+      throw new Error(`no weight is known for ${[...unknown].join(", ")}`);
     }
     const weights = new Map();
-    for (const [type, bytes] of files) {
+    for (const [type, bytes] of files.values()) {
       weights.set(type, (weights.get(type) ?? 0) + bytes);
-    }
-    if (unknown.length > 0) {
-      throw new Error(`no weight is known for ${unknown.join(", ")}`);
     }
     return weights;
   } finally {
