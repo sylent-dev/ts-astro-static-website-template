@@ -1,6 +1,7 @@
 // @ts-check
 import { rmSync } from "node:fs";
 import { defineConfig } from "astro/config";
+import builtFonts from "./scripts/built-fonts.mjs";
 import sitemap from "./scripts/sitemap.mjs";
 import urls from "./src/data/urls.json" with { type: "json" };
 
@@ -36,6 +37,7 @@ export default defineConfig({
       },
     },
     sitemap(),
+    builtFonts(),
   ],
   experimental: {
     // Each redirect is written with src/pages/3xx.astro, a page in the language of the site,
@@ -43,17 +45,20 @@ export default defineConfig({
     redirectPage: true,
   },
   // Self-hosted fonts, downloaded at build time once the mock-up has chosen them
-  // (docs/branding.md, Typography), for example:
+  // (docs/branding.md, Typography). Fontsource, since the Google provider of Astro gets files
+  // without hinting, whose letters are spaced unevenly on some screens. For example, with
+  // `fontProviders` imported from "astro/config":
   // fonts: [
   //   {
-  //     provider: fontProviders.google(),
+  //     provider: fontProviders.fontsource(),
   //     name: "Manrope",
-  //     cssVariable: "--font-title",
-  //     weights: ["600 800"],
+  //     cssVariable: "--font-manrope",
+  //     weights: ["200 800"],
   //     styles: ["normal"],
-  //     display: "block",
+  //     display: "swap",
   //     fallbacks: ["system-ui", "sans-serif"],
   //   },
   // ],
-  // then `<Font cssVariable="--font-title" preload />` in src/layouts/base-layout.astro.
+  // then `<Font cssVariable="--font-manrope" preload />`, from "astro:assets", in
+  // src/layouts/base-layout.astro, and `--font-text: var(--font-manrope)` in src/styles/tokens.css.
 });

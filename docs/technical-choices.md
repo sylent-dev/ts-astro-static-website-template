@@ -36,7 +36,7 @@ Rejected:
 - **Open Graph**: `src/layouts/base-layout.astro` gives every page the tags that LinkedIn, Facebook and the messaging apps read to show a card for a link (`og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale`, `twitter:card`) and one image, `src/assets/brand/social-card.png`, converted to JPEG at 1200 × 630 (the networks read JPEG everywhere, WebP not always); its name carries a hash of its content, so that a new image gets a new URL. The URLs are absolute, built from `site` and the base.
 - **Not-found page**: `src/pages/404.astro`, written as `404.html`, which GitHub Pages serves for every path without a page, with `noindex` and no canonical link.
 - **Images**: the `astro:assets` `<Image>` component converts the images to WebP at the size they are shown and sets their width and height, which avoids layout shifts.
-- **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License).
+- **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License). They come from Fontsource: the Google provider of Astro gets files without hinting (the instructions that set the letters on the pixels), whose spaces close up on some screens. Each font has a variable of its own name (`--font-manrope`), which `src/styles/tokens.css` names after its role (`--font-text`). When Fontsource doesn't answer and the cache is empty, Astro only warns and builds the site in the fonts of the system: `scripts/built-fonts.mjs`, an integration as the sitemap, fails the build then, the one of the deployment included, which runs no check. The template declares no font: the example is in `astro.config.mjs`.
 - **JavaScript**: none by default. The scripts the mock-up needs (animations, 3D) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content never depends on them, and nothing moves when the visitor asked to reduce motion.
 
 ## Deployment
@@ -66,14 +66,14 @@ Rejected:
 ## Addresses check
 
 - **linkinator** serves the built site (`dist/`) as a static host would and follows every internal link of every page, CSS and anchors included (`linkinator.config.json`). External links are skipped, so that a slow third-party site doesn't break the CI.
-- **`scripts/check-urls.mjs`** checks what no link shows: every former address of `src/data/urls.json` resolves (a page, or a redirect to the given page, which exists), the dropped ones are not built, the not-found page is built, every redirect page is the one of `3xx.astro`, the sitemap lists only pages, and every page has the Open Graph tags of its own title and canonical link and a built image.
+- **`scripts/check-urls.mjs`** checks what no link shows: every former address of `src/data/urls.json` resolves (a page, or a redirect to the given page, which exists), the dropped ones are not built, the not-found page is built, every redirect page is the one of `3xx.astro`, the sitemap lists only pages, and every page has the Open Graph tags of its own title and canonical link and a built image. `noindex` is on the not-found page, the redirect pages and every page of a build under a base (the preview), and on no other, and `robots.txt` closes nothing and gives the address of the sitemap: either mistake would only show in the search engines, weeks later.
 - A build under a base is checked with `node scripts/check-urls.mjs dist /<base>`; linkinator needs the build served under the base (copy `dist/` into a `<base>` folder of a temporary directory and run it there).
 - Rejected: **lychee**, faster, but a Rust binary installed apart from npm.
 
 ## Width check
 
 - **Why**: on sylent.art, a large faded word ran past the right edge of the screen; `overflow-x: hidden` on the body hid it on a computer, but Chrome on Android still widened the page and left a black band. Only a browser that lays the page out can see it.
-- **`scripts/check-overflow.mjs`** serves `dist/` as GitHub Pages would, loads every page (the not-found page included, the redirect pages left out) in the Chromium of Playwright as on a phone (320, 360 and 412 px, `isMobile`), then on a computer (1024 and 1440 px), scrolls it to the bottom, and fails if the page got wider than the screen, if an element marked `data-one-line` (a large title) takes more than one line, or if a script throws. Only the local server is reached.
+- **`scripts/check-overflow.mjs`** serves `dist/` as GitHub Pages would, loads every page (the not-found page included, the redirect pages left out) in the Chromium of Playwright as on a phone (320, 360 and 412 px, `isMobile`), then on a computer (1024 and 1440 px), scrolls it to the bottom, and fails if the page got wider than the screen, if an element marked `data-one-line` (a large title) takes more than one line, if a font of the site is drawn by no page (a name written wrong in the styles shows the font of the system without a word), or if a script throws. Only the local server is reached.
 - **Playwright** (the library, without its test runner, a development dependency): its Chromium is downloaded apart, headless only, once with `npx playwright install --only-shell chromium` locally, at every run with `--with-deps` in CI. Chromium, since the bug showed on Android, whose browsers are mostly built on it.
 
 ## Brand images
@@ -88,14 +88,14 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 | Command | What it does |
 |---|---|
 | `npm run dev` | Local development server, reloads on every change (`http://localhost:4321`). |
-| `npm run build` | Production build to `dist/`; must finish without errors or warnings. |
+| `npm run build` | Production build to `dist/`, which fails without the fonts declared; must finish without errors or warnings. |
 | `npm run preview` | Serves the production build of `dist/` locally. |
 | `npm run format` | Formats every file with Prettier. |
 | `npm run format:check` | Checks the formatting without changing files. |
 | `npm run lint` | `astro check`, ESLint and Stylelint. |
 | `npm run check:links` | linkinator and `scripts/check-urls.mjs` on `dist/` (after `npm run build`). |
-| `npm run check:overflow` | The width of every page on a phone and a computer (after `npm run build`). |
-| `npm run check` | Everything run before a commit and in CI: format, lint, build, links, width. |
+| `npm run check:overflow` | The width of every page on a phone and a computer, and the fonts drawn (after `npm run build`). |
+| `npm run check` | Everything run before a commit and in CI: format, lint, build, links, width and fonts. |
 | `npm run brand:images` | The favicon, the iPhone icon and the preview card, from the brand assets. |
 | `python3 docs/mockups/serve.py <port>` | Serves the repository root without cache for the mock-up. The port of this project: `<port>` (choose one between 8700 and 8799 at the setup, unused by the other projects). |
 

@@ -7,7 +7,10 @@
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
 // - every page has the Open Graph tags of its own title and canonical link, and an image built
-//   in the site.
+//   in the site;
+// - the search engines are kept out (noindex) of the not-found page, of the redirect pages and of
+//   every page of a build under a base, the preview, and of no other; robots.txt closes nothing,
+//   and gives the address of the sitemap.
 // Run after `npm run build`, or on a build under a base: `node scripts/check-urls.mjs <folder> <base>`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -93,12 +96,33 @@ if (existsSync(join(dist, "3xx.html"))) {
 const meta = (html, property) =>
   html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
 
+/**
+ * Whether a page keeps the search engines out, or Google alone: `noindex` or `none` among the words
+ * of the tag, whatever the others.
+ */
+const isHiddenPage = (html) =>
+  /<meta name="(?:robots|googlebot)" content="(?:[^"]*,)?\s*(?:noindex|none)\b/i.test(
+    html,
+  );
+
+/** The canonical link of a built page. */
+const canonicalOf = (html) =>
+  html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+
 const redirectPages = new Set();
 const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
   file.endsWith(".html"),
 );
 for (const file of htmlFiles) {
   const html = readFileSync(join(dist, file), "utf8");
+  const isHidden = isHiddenPage(html);
+  if (isHidden !== (base !== "" || file === "404.html" || isRedirect(html))) {
+    errors.push(
+      isHidden
+        ? `${file}: noindex, which hides it from the search engines`
+        : `${file}: no noindex, so the search engines may list it`,
+    );
+  }
   if (isRedirect(html)) {
     redirectPages.add(file);
     if (!html.includes(redirectPage.text)) {
@@ -110,7 +134,7 @@ for (const file of htmlFiles) {
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
   }
-  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  const canonical = canonicalOf(html);
   if (meta(html, "og:url") !== canonical) {
     errors.push(`${file}: og:url differs from the canonical link`);
   }
@@ -139,8 +163,20 @@ for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   }
 }
 
+const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+if (/^Disallow:[ \t]*\S/im.test(robots)) {
+  errors.push("robots.txt: keeps the search engines out");
+}
+const home = canonicalOf(readFileSync(join(dist, "index.html"), "utf8"));
+const sitemapLine = `Sitemap: ${home}sitemap.xml`;
+if (!robots.split("\n").includes(sitemapLine)) {
+  errors.push(`robots.txt: no line « ${sitemapLine} »`);
+}
+
 if (errors.length > 0) {
-  console.error(`Addresses that don't resolve:\n- ${errors.join("\n- ")}`);
+  console.error(
+    `Wrong addresses or tags in ${dist}/:\n- ${errors.join("\n- ")}`,
+  );
   process.exit(1);
 }
 console.log(

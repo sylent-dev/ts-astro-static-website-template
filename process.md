@@ -155,7 +155,7 @@ The `html-mockups` skill carries out this phase, from a starting page with the s
    - **Pixel alignments are tuned by eye on the owner's real screen**, with a tab of offsets: the display scale differs from the headless screenshots, which only give the direction.
    - **Check the mock-up on the owner's phone** before approving it: on sylent.art, most of the feedback on the built site came from the phone (a page wider than the screen on Android, titles on two lines).
    - From then on, **the mock-up is the reference** of the interface; the wireframe only fixed the first layout, and is removed with the pull request of the mock-up (the Git history keeps it).
-4. Use web fonts whose license allows self-hosting (e.g. SIL Open Font License). Preload the font files, so that the page, and its screenshots, only finish loading once the fonts are there.
+4. Use web fonts whose license allows self-hosting (e.g. SIL Open Font License). Preload the font files, so that the page, and its screenshots, only finish loading once the fonts are there. Take them from Fontsource on the site, and compare a line of its text with the mock-up.
 5. Serve the repository root without cache, on the port of the project (written in `docs/technical-choices.md`, Commands), so that the page reaches the images of the repository, even in a sandboxed browser (Flatpak, Snap), and a reload never mixes old and new files:
 
    ```sh
