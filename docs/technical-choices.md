@@ -74,6 +74,11 @@ Rejected:
 
 - **Why**: on sylent.art, a large faded word ran past the right edge of the screen; `overflow-x: hidden` on the body hid it on a computer, but Chrome on Android still widened the page and left a black band. Only a browser that lays the page out can see it.
 - **`scripts/check-overflow.mjs`** serves `dist/` as GitHub Pages would, loads every page (the not-found page included, the redirect pages left out) in the Chromium of Playwright as on a phone (320, 360 and 412 px, `isMobile`), then on a computer (1024 and 1440 px), scrolls it to the bottom, and fails if the page got wider than the screen, if an element marked `data-one-line` (a large title) takes more than one line, if a font of the site is drawn by no page (a name written wrong in the styles shows the font of the system without a word), or if a script throws. Only the local server is reached.
+- **The weight of the first load**, in the same script: each page opened at 360 × 740 as on a phone and at 1440 × 900, without a scroll, until nothing is left to load, fails over its budget, with the weight of each type of file; the check prints the heaviest page of each screen every time. On filtersmith, the page turned out heavier than thought on two occasions, and only a measure by hand said so.
+  - `budgets`, at the top of the script: 300 KB on both screens until the specifications of the site set its own ([specs.md, Constraints](../specs.md#constraints)). A limit far over the real weight says nothing: filtersmith, at 184 KB on a phone, holds 200 there.
+  - The local server doesn't compress, so the script does (gzip) for what GitHub Pages compresses: within 2% of the site online, measured on filtersmith on 2027-01-01.
+  - A video that starts by itself is counted whole: a site that wants one raises its budget, knowingly.
+  - Nothing is reached outside the site: a page that asks for something elsewhere (a visit counter) fails until its weight, measured by hand, is written in `outside`, and so does a page with a file missing.
 - **Playwright** (the library, without its test runner, a development dependency): its Chromium is downloaded apart, headless only, once with `npx playwright install --only-shell chromium` locally, at every run with `--with-deps` in CI. Chromium, since the bug showed on Android, whose browsers are mostly built on it.
 
 ## Brand images
@@ -94,8 +99,8 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 | `npm run format:check` | Checks the formatting without changing files. |
 | `npm run lint` | `astro check`, ESLint and Stylelint. |
 | `npm run check:links` | linkinator and `scripts/check-urls.mjs` on `dist/` (after `npm run build`). |
-| `npm run check:overflow` | The width of every page on a phone and a computer, and the fonts drawn (after `npm run build`). |
-| `npm run check` | Everything run before a commit and in CI: format, lint, build, links, width and fonts. |
+| `npm run check:overflow` | The width of every page on a phone and a computer, the weight of its first load, and the fonts drawn (after `npm run build`). |
+| `npm run check` | Everything run before a commit and in CI: format, lint, build, links, width, weight and fonts. |
 | `npm run brand:images` | The favicon, the iPhone icon and the preview card, from the brand assets. |
 | `python3 docs/mockups/serve.py <port>` | Serves the repository root without cache for the mock-up. The port of this project: `<port>` (choose one between 8700 and 8799 at the setup, unused by the other projects). |
 
