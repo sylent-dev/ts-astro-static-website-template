@@ -11,11 +11,13 @@ The steps chosen for the site described in [specs.md](specs.md), following [proc
 Read only by the steps that need them:
 
 - [Technical choices](docs/technical-choices.md): the stack, the commands and the main designs, with their reasons.
+- [Code quality](docs/code-quality.md): the rules of the code, read at the start of each step that changes code.
 - [Branding](docs/branding.md): the brand assets, the visual identity and every design decision of the mock-up, with the tokens.
 - [External services](docs/external-services.md): limits and terms of the services, and the risks accepted by the owner.
 - [Lessons](docs/lessons.md): what working on the project taught, kept for the retrospectives.
 - [Roadmap archive](docs/roadmap-archive.md): the detail of the steps done, moved there once their pull request is merged.
 - [Backlog](backlog.md): what is noted and not chosen yet, read when the next work is chosen.
+- Last refactoring pass: none yet; the quality review before the launch covers the whole site, and the end of each pass is written here (`refactoring-pass` skill).
 
 ## Models
 
@@ -38,7 +40,7 @@ The usual steps of the first cycle of a site; adapt them at the setup, one line 
 - [ ] **4. Design system** (model: Opus 5.6): the tokens in `docs/branding.md`, the mock-up rewritten to use only them, an entry in `design-journal.md`.
 - [ ] **5. Skeleton and deployment** (model: Opus 5.6): the tokens and fonts of the mock-up in `src/styles/`, the brand assets (`npm run brand:images`), the header and footer, the deployment to the `github.io` preview.
 - [ ] **6. Pages** (model: Opus 5.6): one step per page type, as specified.
-- [ ] **7. Quality review** (model: Opus 5.6, Fable 5.2 for the critical areas): before the launch, the whole site reviewed area by area (process.md, Launch): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings split into pull requests: the fixes of behavior, what needs a mock-up, the moves last.
+- [ ] **7. Quality review** (model: Opus 5.6, Fable 5.2 for the critical areas): before the launch, the whole site reviewed area by area (process.md, Launch): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against `docs/code-quality.md`. Its findings split into pull requests: the fixes of behavior, what needs a mock-up, the moves last.
 - [ ] **8. Launch** (model: Opus 5.6): the site checked on the preview (Lighthouse scores, keyboard pass, main action end to end), the DNS switched by the owner, the custom domain and HTTPS.
 - [ ] **9. First retrospective** (model: Opus 5.6): right after the launch, while the lessons are fresh: the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
 

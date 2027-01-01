@@ -17,6 +17,7 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 | `.claude/settings.json` | The claude.ai connectors and the tools of the artifacts turned off, the unused skills hidden from the model, to save tokens; no mention of Claude in the commits and the pull requests. |
 | `specs.md`, `roadmap.md`, `backlog.md` | Skeletons of the specifications, of the roadmap (the size of the project and the steps of the first cycle) and of the backlog (polish, edge cases, features, large works, waiting on others). |
 | `docs/technical-choices.md` | The stack and its reasons, the commands, the deployment, the checks. |
+| `docs/code-quality.md` | The rules of the code (names and comments, structure, errors, tests, refactoring), read at the start of each step that changes code and applied by `code-reviewer`. |
 | `docs/branding.md` | The brand assets to ask for, then the visual identity and every design decision, with the tokens. |
 | `docs/lessons.md` | The lessons kept for the retrospectives. |
 | `docs/external-services.md` | The limits and terms of GitHub Pages, and the risks accepted by the owner. |
