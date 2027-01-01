@@ -25,4 +25,4 @@ Source: [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-w
 
 ## Other services
 
-<!-- One section per service the site uses (a form service, analytics, maps, videos…): its documentation, plan and limits, the personal data it collects and where, whether it needs a consent banner, and the alternatives rejected. -->
+<!-- One section per service the site uses (a form service, analytics, maps, videos, Fontsource once a font is declared, which a deployment without a cache depends on…): its documentation, plan and limits, the personal data it collects and where, whether it needs a consent banner, and the alternatives rejected. -->
