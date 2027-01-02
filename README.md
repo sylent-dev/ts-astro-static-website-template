@@ -23,7 +23,7 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 | `docs/external-services.md` | The limits and terms of GitHub Pages, and the risks accepted by the owner. |
 | `src/` | The Astro skeleton: base layout (metadata, favicon, Open Graph), header and footer, design tokens, home page, legal notice, not-found page, redirect page in French, `robots.txt`; French texts in `src/i18n/fr.json` and `src/content/`. |
 | `src/data/urls.json` | The former addresses: kept as pages, redirected, or dropped. |
-| `scripts/` | The sitemap, the checks of the addresses, of what the search engines may list, of the width of every page on a phone and of the fonts, and the brand images (favicon, iPhone icon, preview card). |
+| `scripts/` | The sitemap, the checks of the addresses, of what the search engines may list, of the width of every page on a phone, of the weight of its first load and of the fonts, and the brand images (favicon, iPhone icon, preview card). |
 | `.github/` | CI (`npm run check` on every pull request), deployment to GitHub Pages on every merge, Dependabot. |
 | `inputs/`, `outputs/` | Untracked working folders: temporary references given to Claude Code, and temporary files it produces (see `CLAUDE.md`). |
 
@@ -67,7 +67,7 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 
 ```sh
 npm run dev            # http://localhost:4321
-npm run check          # format, lint, build, links and addresses, width on a phone, fonts
+npm run check          # format, lint, build, links and addresses, width on a phone, weight, fonts
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 ```
 

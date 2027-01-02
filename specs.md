@@ -69,5 +69,5 @@ The former URLs: kept as pages, redirected (to which page), or dropped; written 
 - The site is static, hosted on GitHub Pages: no server, no server-side redirects.
 - Every page has a title, a meta description, `lang="fr"`, and is usable at phone width.
 - Accessibility: semantic HTML, contrast WCAG AA, keyboard access, reduced motion respected.
-- Budget of a page: <!-- e.g. under 500 KB on the first load; Lighthouse 90 or more on a phone for performance, accessibility and SEO; checked at the launch (process.md, Launch). -->
+- Budget of a page: <!-- e.g. under 300 KB on the first load, on a phone and on a laptop, held by `npm run check` (`budgets` in `scripts/check-overflow.mjs`, to set to the same numbers); Lighthouse 90 or more on a phone for performance, accessibility and SEO; checked at the launch (process.md, Launch). -->
 - Browsers supported: <!-- e.g. the last two versions of Chrome, Firefox, Safari and Edge, Safari on iOS. -->
